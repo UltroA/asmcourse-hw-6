@@ -1,6 +1,6 @@
 #include <stdio.h>
 
 int main(int argc, char* argv[]) {
-   printf("Hello, world!\n");
+   printf("I want to kill kids!\n");
    return 0;
 }
