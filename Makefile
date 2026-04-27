@@ -18,5 +18,5 @@ LDLIBS = -lm
 
 all: integral
 
-integral: integral.c
-	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
+integral: integral.c misc/functinos.c
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)

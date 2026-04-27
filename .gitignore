@@ -2,3 +2,4 @@ integral
 *.o
 .obsidian
 .asm-lsp.toml
+.idea
