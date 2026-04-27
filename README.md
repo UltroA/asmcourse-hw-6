@@ -16,12 +16,12 @@
 ---
 
 ## Запуск программы:
-Поскольку разработка программы производилась под Apple Silicon(arm) без поддержки 32-битной архитектуры(поддержка 32-битных программ была удалена еще в macos mojave 12 сентября 2018 года) для разработки программы был создан docker container.
-Запуск Windows(Powershell), Linux, MacOS High Siera и ниже:
+Поскольку разработка программы производилась под Apple Silicon(arm) без поддержки 32-битной архитектуры(поддержка 32-битных программ была удалена еще в macos mojave 12 сентября 2018 года) для разработки программы был создан docker container. 
+#### Запуск Windows(Powershell), Linux, MacOS High Siera и ниже:
 ```
 make && ./integral
 ```
-Запуск MacOS Mojave и выше:
+#### Запуск MacOS Mojave и выше:
 ```
 docker container build
 docker container run nasm-gcc
