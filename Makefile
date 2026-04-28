@@ -20,18 +20,18 @@ NASMFLAGS = -f elf32
 all: integral
 
 # билд nasm файлов
-misc/f1.o: misc/f1.asm
+utils/f1.o: utils/f1.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
 
-misc/f2.o: misc/f2.asm
+utils/f2.o: utils/f2.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
-misc/f3.o: misc/f3.asm
+utils/f3.o: utils/f3.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
 
 # билд основной программы и линковка
-integral: integral.c misc/functinos.h misc/f1.o misc/f2.o misc/f3.o
+integral: integral.c utils/functinos.h utils/f1.o utils/f2.o utils/f3.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
 # Удаление предыдущих билдов файлов
 clean:
-	rm -f misc/*.o integral
+	rm -f utils/*.o integral

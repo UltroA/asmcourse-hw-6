@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <math.h>
-#include "misc/functinos.h"
+#include "utils/functinos.h"
 
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
