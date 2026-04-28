@@ -4,12 +4,12 @@
 
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
- * @param *f первая функция f(x)
- * @param *g вторая функция g(x)
+ * @param f первая функция f(x)
+ * @param g вторая функция g(x)
  * @param a левая граница отрезка
  * @param b правая граница отрезка
- * @param *fl прозводная первой функция f(x)
- * @param *gl прозводная второй функция g(x)
+ * @param fl прозводная первой функция f(x)
+ * @param gl прозводная второй функция g(x)
 **/
 static double root(
     double (*f)(double),
@@ -31,6 +31,7 @@ static double root(
 }
 
 int main(int argc, char* argv[]) {
-   printf("%lf\n", root(f1, f2, 5, 6, 0.01, NULL, NULL));
+   printf("%lf\n", root(f2, f3, 5, 6, 0.01, NULL, NULL));
+   printf("%lf\n", f3(5.0));
    return 0;
 }

@@ -1,13 +1,9 @@
 #include "functinos.h"
 
-double f1 (double x) {
-    return 3 * ((0.5 / (x + 1))+1);
-}
+/*
+* Импортирование функций из nasm
+*/
 
-double f2 (double x) {
-    return (2.5 * x - 9.5);
-}
-
-double f3 (double x) {
-    return (2.5 * x - 9.5);
-}
+extern double f1(double x);
+extern double f2(double x);
+extern double f3(double x);

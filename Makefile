@@ -11,12 +11,27 @@ CFLAGS += -Wall -Werror -Wformat-security -Wignored-qualifiers -Winit-self \
 CFLAGS += -fsanitize=undefined -fsanitize-undefined-trap-on-error
 
 CC += -m32 -no-pie -fno-pie
-
 LDLIBS = -lm
 
-.PHONY: all
+NASM = nasm
+NASMFLAGS = -f elf32
 
+.PHONY: all clean
 all: integral
 
-integral: integral.c misc/functinos.c
+# билд nasm файлов
+misc/f1.o: misc/f1.asm
+	$(NASM) $(NASMFLAGS) -o $@ $<
+
+misc/f2.o: misc/f2.asm
+	$(NASM) $(NASMFLAGS) -o $@ $<
+misc/f3.o: misc/f3.asm
+	$(NASM) $(NASMFLAGS) -o $@ $<
+
+# билд основной программы и линковка
+integral: integral.c misc/functinos.h misc/f1.o misc/f2.o misc/f3.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
+#
+clean:
+	rm -f misc/*.o integral
