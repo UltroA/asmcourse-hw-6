@@ -1,10 +1,10 @@
 version: "3"
 
 services:
-  nasm-gcc:
+  integral-docker:
     build: .
-    working_dir: /usr/src
+    working_dir: /integral
     volumes:
-      - ./:/usr/src
+      - ../:/integral
     command:
       - /bin/bash

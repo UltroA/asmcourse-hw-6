@@ -32,6 +32,6 @@ misc/f3.o: misc/f3.asm
 integral: integral.c misc/functinos.h misc/f1.o misc/f2.o misc/f3.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
-#
+# Удаление предыдущих билдов файлов
 clean:
 	rm -f misc/*.o integral
