@@ -25,12 +25,21 @@ utils/f1.o: utils/f1.asm
 
 utils/f2.o: utils/f2.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
+
 utils/f3.o: utils/f3.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
 
+# билд C файлов
+utils/help.o: utils/help.c utils/help.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+utils/functinos.o: utils/functinos.c utils/functinos.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
 # билд основной программы и линковка
-integral: integral.c utils/functinos.h utils/f1.o utils/f2.o utils/f3.o
+integral: integral.c utils/f1.o utils/f2.o utils/f3.o utils/help.o utils/functinos.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
 
 # Удаление предыдущих билдов файлов
 clean:

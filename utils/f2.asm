@@ -10,3 +10,5 @@ f2:
 section .data
     const_2_5 dq 2.5
     const_9_5 dq 9.5
+
+section .note.GNU-stack noexecstack

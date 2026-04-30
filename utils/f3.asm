@@ -9,3 +9,5 @@ f3:
 
 section .data
     const5: dq 5.0
+
+section .note.GNU-stack noexecstack
