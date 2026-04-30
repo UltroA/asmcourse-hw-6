@@ -1,7 +1,6 @@
 global f2
 
 section .text
-
 f2:
     fld qword [esp+4]
     fmul qword [const_2_5]
