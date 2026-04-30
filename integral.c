@@ -30,8 +30,30 @@ static double root(
     return b;
 }
 
+static double integral (
+  double (*f)(double),
+  double a,
+  double b,
+  double eps2
+)
+{ 
+  double l = 0, r = 2 * eps2;
+  double h, s;
+  for (unsigned n = 1; fabs(r - l) > eps2; n *= 2) {
+    l = r;
+    h = (b - a) / n;
+    s = -(f(a) + f(b)) / 2;
+    for (int i = 0; i <= n; ++i)
+        s += f(a + i * h);
+      r = s * h;
+  }
+
+  return r;
+}
+
 int main(int argc, char* argv[]) {
-   printf("%lf\n", root(f2, f3, 5, 6, 0.01, NULL, NULL));
    printf("%lf\n", f3(5.0));
+   printf("%lf\n", root(f2, f3, 5, 6, 0.01, NULL, NULL));
+   printf("%lf\n", integral(f2, 5, 6, 0.001));
    return 0;
 }
