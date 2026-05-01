@@ -19,14 +19,8 @@ NASMFLAGS = -f elf32
 .PHONY: all clean
 all: integral
 
-# билд nasm файлов
-utils/f1.o: utils/f1.asm
-	$(NASM) $(NASMFLAGS) -o $@ $<
-
-utils/f2.o: utils/f2.asm
-	$(NASM) $(NASMFLAGS) -o $@ $<
-
-utils/f3.o: utils/f3.asm
+# билд nasm файла
+utils/math.o: utils/math.asm
 	$(NASM) $(NASMFLAGS) -o $@ $<
 
 # билд C файлов
@@ -37,7 +31,7 @@ utils/functinos.o: utils/functinos.c utils/functinos.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # билд основной программы и линковка
-integral: integral.c utils/f1.o utils/f2.o utils/f3.o utils/help.o utils/functinos.o
+integral: integral.c utils/math.o utils/help.o utils/functinos.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
 
