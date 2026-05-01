@@ -1,20 +1,15 @@
-CFLAGS ?= -O2 -g
-
-CFLAGS += -std=gnu99
-
-CFLAGS += -Wall -Werror -Wformat-security -Wignored-qualifiers -Winit-self \
+CC := gcc
+NASM ?= nasm
+CFLAGS += -O2 -g -m32 -no-pie -fno-pie -std=gnu99 -Wall \
+	-Werror -Wformat-security -Wignored-qualifiers -Winit-self \
 	-Wswitch-default -Wpointer-arith -Wtype-limits -Wempty-body \
 	-Wstrict-prototypes -Wold-style-declaration -Wold-style-definition \
 	-Wmissing-parameter-type -Wmissing-field-initializers -Wnested-externs \
-	-Wstack-usage=4096 -Wmissing-prototypes -Wfloat-equal -Wabsolute-value
-
-CFLAGS += -fsanitize=undefined -fsanitize-undefined-trap-on-error
-
-CC += -m32 -no-pie -fno-pie
+	-Wstack-usage=4096 -Wmissing-prototypes -Wfloat-equal -Wabsolute-value \
+	-fsanitize=undefined -fsanitize-undefined-trap-on-error
+NASMFLAGS = -f elf32
 LDLIBS = -lm
 
-NASM = nasm
-NASMFLAGS = -f elf32
 
 .PHONY: all clean
 all: integral
