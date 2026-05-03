@@ -11,7 +11,7 @@ NASMFLAGS = -f elf32
 LDLIBS = -lm
 
 
-.PHONY: all clean
+.PHONY: all clean test
 all: integral
 
 # билд nasm файла
@@ -33,3 +33,15 @@ integral: integral.c utils/math.o utils/help.o utils/functinos.o
 # Удаление предыдущих билдов файлов
 clean:
 	rm -f utils/*.o integral
+
+# Тестирование функций root и integral.
+# Тестовые функции (4=sin, 5=cos, 6=x^2) заданы в integral.c.
+test: integral
+	@echo "Тест нахождения корня уравнения g(x) = f(x)"
+	./integral --test-root 4:5:0.5:1.0:0.0001:0.785398
+	./integral --test-root 5:6:0.5:1.0:0.0001:0.824132
+	./integral --test-root 4:6:0.7:1.0:0.0001:0.876726
+	@echo "Тест нахождения определенного интеграла"
+	./integral --test-integral 4:0.0:3.14159265:0.0001:2.0
+	./integral --test-integral 5:0.0:1.5707963:0.0001:1.0
+	./integral --test-integral 6:0.0:3.0:0.0001:9.0

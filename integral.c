@@ -7,6 +7,9 @@
 #define EPS1 0.01
 #define EPS2 0.01
 
+/**
+* @brief Таблица длинных опций командной строки для getopt_long
+**/
 static struct option long_options[] = {
     {"help",           no_argument,       0, 'h'},
     {"root",           no_argument,       0, 'r'},
@@ -16,67 +19,85 @@ static struct option long_options[] = {
     {0, 0, 0, 0}
 };
 
+// Число итераций, потребовавшихся в последнем вызове root()
+static int last_root_iters = 0;
+
+/**
+* Тестовые функции (не используются в основной задаче)
+**/
+
+/**
+* @brief Тестовая функция: sin(x)
+**/
+static double tf1(double x) { return sin(x); }
+
+/**
+* @brief Тестовая функция: cos(x)
+**/
+static double tf2(double x) { return cos(x); }
+
+/**
+* @brief Тестовая функция: x^2
+**/
+static double tf3(double x) { return x * x; }
+
 /**
 * @brief Функция вызова заранее созданных функций
-* @param n номер заранее заданной функции
+* @param n номер заранее заданной функции (1-3 — целевые, 4-6 — тестовые)
 **/
 static double (*get_func(int n))(double) {
     switch (n) {
         case 1: return f1;
         case 2: return f2;
         case 3: return f3;
+        case 4: return tf1;
+        case 5: return tf2;
+        case 6: return tf3;
         default: return NULL;
     }
 }
 
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
+ * методом хорд (секущих). Число итераций сохраняется в last_root_iters.
  * @param f первая функция f(x)
  * @param g вторая функция g(x)
  * @param a левая граница отрезка
  * @param b правая граница отрезка
  * @param eps1 погрешность вычислений
- * @param fl прозводная первой функция f(x)
- * @param gl прозводная второй функция g(x)
 **/
 static double root(
     double (*f)(double),
     double (*g)(double),
     double a,
     double b,
-    double eps1,
-    double (*fl)(double),
-    double (*gl)(double),
-    int *iters
+    double eps1
 ) {
-    if (fl == NULL && gl == NULL) {
-        double fa = f(a) - g(a);
-        double fb = f(b) - g(b);
-        double c, fc;
-        int side = 0;
-        int n = 0;
+    double fa = f(a) - g(a);
+    double fb = f(b) - g(b);
+    double c, fc;
+    int side = 0;
+    int n = 0;
 
-        while (fabs(b - a) > eps1) {
-            c = a - fa * (b - a) / (fb - fa);
-            fc = f(c) - g(c);
-            n++;
+    while (fabs(b - a) > eps1) {
+        c = a - fa * (b - a) / (fb - fa);
+        fc = f(c) - g(c);
+        n++;
 
-            if (fa * fc < 0) {
-                b = c;
-                fb = fc;
-                if (side == 1) fa /= 2;
-                side = 1;
-            } else {
-                a = c;
-                fa = fc;
-                if (side == -1) fb /= 2;
-                side = -1;
-            }
+        if (fa * fc < 0) {
+            b = c;
+            fb = fc;
+            if (side == 1) fa /= 2;
+            side = 1;
+        } else {
+            a = c;
+            fa = fc;
+            if (side == -1) fb /= 2;
+            side = -1;
         }
-        if (iters) *iters = n;
-        return (a + b) / 2.0;
     }
-    if (iters) *iters = 0;
+
+    last_root_iters = n;
     return (a + b) / 2.0;
 }
 
@@ -86,7 +107,6 @@ static double root(
  * @param a левая граница отрезка
  * @param b правая граница отрезка
  * @param eps2 погрешность вычислений
- * @param eps
 **/
 static double integral(
     double (*f)(double),
@@ -116,7 +136,7 @@ static void test_root(const char *arg) {
     int f1n, f2n;
     double a, b, eps, ref;
     sscanf(arg, "%d:%d:%lf:%lf:%lf:%lf", &f1n, &f2n, &a, &b, &eps, &ref);
-    double res = root(get_func(f1n), get_func(f2n), a, b, eps, NULL, NULL, NULL);
+    double res = root(get_func(f1n), get_func(f2n), a, b, eps);
     double abs_err = fabs(res - ref);
     double rel_err = fabs(abs_err / ref);
     printf("%lf %lf %lf\n", res, abs_err, rel_err);
@@ -144,10 +164,12 @@ static void test_integral(const char *arg) {
 * @param print_iters нужно ли выводить количество операций для интегралов
 **/
 static void soultion(int print_roots, int print_iters) {
-    int ia = 0, ib = 0, ic = 0;
-    double a = root(f1, f3, 1, 10, EPS1, NULL, NULL, &ia);
-    double b = root(f1, f2, 0, 10, EPS1, NULL, NULL, &ib);
-    double c = root(f3, f2, 1, 10, EPS1, NULL, NULL, &ic);
+    double a = root(f1, f3, 1, 10, EPS1);
+    int ia = last_root_iters;
+    double b = root(f1, f2, 0, 10, EPS1);
+    int ib = last_root_iters;
+    double c = root(f3, f2, 1, 10, EPS1);
+    int ic = last_root_iters;
 
     if (print_roots)
         printf("%lf %lf %lf\n", a, b, c);
