@@ -8,10 +8,26 @@
 #define EPS2 0.01
 
 static struct option long_options[] = {
-    {"help", no_argument, 0, 'h'},
-    {"root", required_argument, 0, 'r'},
+    {"help",           no_argument,       0, 'h'},
+    {"root",           no_argument,       0, 'r'},
+    {"iterations",     no_argument,       0, 'i'},
+    {"test-root",      required_argument, 0, 'R'},
+    {"test-integral",  required_argument, 0, 'I'},
     {0, 0, 0, 0}
 };
+
+/**
+* @brief Функция вызова заранее созданных функций
+* @param n номер заранее заданной функции
+**/
+static double (*get_func(int n))(double) {
+    switch (n) {
+        case 1: return f1;
+        case 2: return f2;
+        case 3: return f3;
+        default: return NULL;
+    }
+}
 
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
@@ -30,17 +46,20 @@ static double root(
     double b,
     double eps1,
     double (*fl)(double),
-    double (*gl)(double)
+    double (*gl)(double),
+    int *iters
 ) {
     if (fl == NULL && gl == NULL) {
         double fa = f(a) - g(a);
         double fb = f(b) - g(b);
         double c, fc;
         int side = 0;
+        int n = 0;
 
         while (fabs(b - a) > eps1) {
             c = a - fa * (b - a) / (fb - fa);
             fc = f(c) - g(c);
+            n++;
 
             if (fa * fc < 0) {
                 b = c;
@@ -54,8 +73,10 @@ static double root(
                 side = -1;
             }
         }
+        if (iters) *iters = n;
         return (a + b) / 2.0;
     }
+    if (iters) *iters = 0;
     return (a + b) / 2.0;
 }
 
@@ -87,10 +108,52 @@ static double integral(
     return r;
 }
 
-static void soultion(void) {
-    double a = root(f1, f3, 1, 10, EPS1, NULL, NULL);
-    double b = root(f1, f2, 0, 10, EPS1, NULL, NULL);
-    double c = root(f3, f2, 1, 10, EPS1, NULL, NULL);
+/**
+* @brief Функция для тестирования правильности поиска корней уравнения типа g(x) = f(x)
+* @param arg аргументы запуска программы
+**/
+static void test_root(const char *arg) {
+    int f1n, f2n;
+    double a, b, eps, ref;
+    sscanf(arg, "%d:%d:%lf:%lf:%lf:%lf", &f1n, &f2n, &a, &b, &eps, &ref);
+    double res = root(get_func(f1n), get_func(f2n), a, b, eps, NULL, NULL, NULL);
+    double abs_err = fabs(res - ref);
+    double rel_err = fabs(abs_err / ref);
+    printf("%lf %lf %lf\n", res, abs_err, rel_err);
+}
+
+
+/**
+* @brief Функция для тестирования правильности поиска определенного интеграла функции
+* @param arg аргументы запуска программы
+**/
+static void test_integral(const char *arg) {
+    int fn;
+    double a, b, eps, ref;
+    sscanf(arg, "%d:%lf:%lf:%lf:%lf", &fn, &a, &b, &eps, &ref);
+    double res = integral(get_func(fn), a, b, eps);
+    double abs_err = fabs(res - ref);
+    double rel_err = fabs(abs_err / ref);
+    printf("%lf %lf %lf\n", res, abs_err, rel_err);
+}
+
+
+/**
+* @brief Выводит ответ на вопрос задачи
+* @param print_roots нужно ли выводить корни уравнений
+* @param print_iters нужно ли выводить количество операций для интегралов
+**/
+static void soultion(int print_roots, int print_iters) {
+    int ia = 0, ib = 0, ic = 0;
+    double a = root(f1, f3, 1, 10, EPS1, NULL, NULL, &ia);
+    double b = root(f1, f2, 0, 10, EPS1, NULL, NULL, &ib);
+    double c = root(f3, f2, 1, 10, EPS1, NULL, NULL, &ic);
+
+    if (print_roots)
+        printf("%lf %lf %lf\n", a, b, c);
+    if (print_iters)
+        printf("%d %d %d\n", ia, ib, ic);
+
     double Sf1 = integral(f1, a, b, EPS2);
     double Sf2 = integral(f2, c, b, EPS2);
     double Sf3 = integral(f3, a, c, EPS2);
@@ -100,14 +163,29 @@ static void soultion(void) {
 
 int main(int argc, char *argv[]) {
     int opt_index = 0, c;
-    while ((c = getopt_long(argc, argv, "h", long_options, &opt_index)) != -1) {
+    int print_roots = 0, print_iters = 0;
+    while ((c = getopt_long(argc, argv, "hriR:I:", long_options, &opt_index)) != -1) {
         switch (c) {
             case 'h':
                 print_help();
+                break;
+            case 'r':
+                print_roots = 1;
+                break;
+            case 'i':
+                print_iters = 1;
+                break;
+            case 'R':
+                test_root(optarg);
+                return 0;
+            case 'I':
+                test_integral(optarg);
+                return 0;
             default:
+                break;
         }
     }
-    soultion();
+    soultion(print_roots, print_iters);
 
     return 0;
 }
