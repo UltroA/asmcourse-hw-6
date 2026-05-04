@@ -1,5 +1,11 @@
+# Файлы для работы подсветки синтаксиса
+.asm-lsp.toml
+
+# Папки для сборки программы
+.idea
+.build
+.obsidian
+
+# Файлы, которые должны игнарироваться
 integral
 *.o
-.obsidian
-.asm-lsp.toml
-.idea
