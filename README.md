@@ -14,14 +14,27 @@
 3. **Квадратурные формулы:** формула трапеций. 
 
 ---
-
+## Зависимости
+### NixOS
+```
+nix-shell --pure
+```
+## Fedora
+```
+sudo dnf install gcc nasm make glibc-devel.i686 libgcc.i686
+```
+### Debian(Ubuntu)
+```
+sudo apt install -y nasm binutils gcc gdb make gcc-multilib libc6-dev-i386
+```
+---
 ## Запуск программы:
 Поскольку разработка программы производилась под Apple Silicon(arm) без поддержки 32-битной архитектуры(поддержка 32-битных программ была удалена еще в macos mojave 12 сентября 2018 года) для разработки программы был создан docker container. 
-#### Запуск (Windows(Powershell), Linux, MacOS High Siera и ниже):
+#### Сборка (Windows(Powershell), Linux, MacOS High Siera и ниже):
 ```
-make && ./build/integral
+make all
 ```
-#### Запуск в docker(Windows(Powershell), Linux, MacOS Mojave и выше):
+#### Сбока в docker (Windows(Powershell), Linux, MacOS Mojave и выше):
 ```
 cd docker-related
 docker compose build
@@ -29,3 +42,18 @@ docker compose run integral-docker
 make clean
 make && ./build/integral
 ```
+---
+## Запуск программы
+Исполняемый файл после сборки находится в папке `/build`
+### Запуск решения поставленной задачи
+```
+./integral
+```
+### Справка по программе
+Параметры для вызова справки: `-h, --help`
+Все поддерживаемые флаги запуска программы можно вызвать с помощью этого
+Текст справки:
+```
+-h, --help - вывести это сообщение -r, --root - напечатать абсциссы точек пересечения кривых -i, --iterations - напечатать число итераций, потребовавшихся на приближенное решение уравнений при поиске точек пересечения -R, --test-root F1:F2:A:B:E:R, где F1, F2 — номера используемых функций, A, B, E — значения параметров a, b, eps1 функции root, R - правильный ответ - протестировать функцию root -I, --test-integral F:A:B:E:R, где F — номер используемой функции, A, B, E — значения параметров a, b, eps2 функции integral, R — правильный ответ - протестировать функцию integral
+```
+
