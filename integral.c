@@ -190,7 +190,7 @@ int main(int argc, char *argv[]) {
         switch (c) {
             case 'h':
                 print_help();
-                break;
+                return 0;
             case 'r':
                 print_roots = 1;
                 break;
