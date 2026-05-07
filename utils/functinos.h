@@ -21,3 +21,24 @@ double f2(double x);
 * @param x точка на оси oX
 */
 double f3(double x);
+
+// Ниже находятся производные функций
+#ifdef NEWTON
+/**
+* @brief Производная функции f1 = 3(\frac{0.5}{x+1}+1). Возвращает значение этой функции
+* @param x точка на оси oX
+*/
+double fl1(double x);
+
+/**
+* @brief Производная функции f2 = 2.5x-9.5. Возвращает значение этой функции
+* @param x точка на оси oX
+*/
+double fl2(double x);
+
+/**
+* @brief Производная функции f3 = 5/x. Возвращает значение этой функции
+* @param x точка на оси oX
+*/
+double fl3(double x);
+#endif

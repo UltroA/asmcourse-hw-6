@@ -57,6 +57,39 @@ static double (*get_func(int n))(double) {
     }
 }
 
+// Производные тестовых функций
+#ifdef NEWTON
+/**
+* @brief Тестовая функция: sin(x)
+**/
+static double tfl1(double x) { return cos(x); }
+
+/**
+* @brief Тестовая функция: cos(x)
+**/
+static double tfl2(double x) { return -sin(x); }
+
+/**
+* @brief Тестовая функция: x^2
+**/
+static double tfl3(double x) { return 2 * x; }
+/**
+* @brief Функция вызова заранее созданных производный
+* @param n номер заранее заданной функции (1-3 — целевые, 4-6 — тестовые)
+**/
+static double (*getl_func(int n))(double) {
+    switch (n) {
+        case 1: return fl1;
+        case 2: return fl2;
+        case 3: return fl3;
+        case 4: return tfl1;
+        case 5: return tfl2;
+        case 6: return tfl3;
+        default: return NULL;
+    }
+}
+#endif
+
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
  * методом хорд (секущих). Число итераций сохраняется в last_root_iters.
@@ -72,7 +105,47 @@ static double root(
     double a,
     double b,
     double eps1
+    #ifdef NEWTON
+    , double (*fl)(double)
+    , double (*gl)(double)
+    #endif
 ) {
+    #ifdef NEWTON
+        double fa_g = f(a) - g(a);
+        double x = (a + b) / 2.0;
+        double fx_val, fxl_val, x_next = (a + b) / 2.0;
+        int n = 0;
+
+        while (fabs(b - a) > eps1) {
+            fx_val = f(x) - g(x);
+            if (fabs(fx_val) < 1e-12) {
+                last_root_iters = n;
+                return x;
+            }
+
+            fxl_val = fl(x) - gl(x);
+            if (fabs(fxl_val) > 1e-12)
+                x_next = x - fx_val / fxl_val;
+
+            if (fabs(fxl_val) <= 1e-12 || x_next < a || x_next > b)
+                x_next = (a + b) / 2.0;
+
+            x = x_next;
+
+            double fx_new = f(x) - g(x);
+            if (fa_g * fx_new < 0) {
+                b = x;
+            } else {
+                a = x;
+                fa_g = fx_new;
+            }
+            n++;
+        }
+
+        last_root_iters = n;
+        return (a + b) / 2.0;
+
+    #else
     double fa = f(a) - g(a);
     double fb = f(b) - g(b);
     double c, fc;
@@ -99,6 +172,7 @@ static double root(
 
     last_root_iters = n;
     return (a + b) / 2.0;
+    #endif
 }
 
 /**
@@ -136,7 +210,11 @@ static void test_root(const char *arg) {
     int f1n, f2n;
     double a, b, eps, ref;
     sscanf(arg, "%d:%d:%lf:%lf:%lf:%lf", &f1n, &f2n, &a, &b, &eps, &ref);
+    #ifdef NEWTON
+    double res = root(get_func(f1n), get_func(f2n), a, b, eps, getl_func(f1n), getl_func(f2n));
+    #else
     double res = root(get_func(f1n), get_func(f2n), a, b, eps);
+    #endif
     double abs_err = fabs(res - ref);
     double rel_err = fabs(abs_err / ref);
     printf("%lf %lf %lf\n", res, abs_err, rel_err);
@@ -164,13 +242,21 @@ static void test_integral(const char *arg) {
 * @param print_iters нужно ли выводить количество операций для интегралов
 **/
 static void soultion(int print_roots, int print_iters) {
+    #ifdef NEWTON
+    double a = root(f1, f3, 1, 10, EPS1, fl1, fl3);
+    int ia = last_root_iters;
+    double b = root(f1, f2, 0, 10, EPS1, fl1, fl2);
+    int ib = last_root_iters;
+    double c = root(f3, f2, 1, 10, EPS1, fl3, fl2);
+    int ic = last_root_iters;
+    #else
     double a = root(f1, f3, 1, 10, EPS1);
     int ia = last_root_iters;
     double b = root(f1, f2, 0, 10, EPS1);
     int ib = last_root_iters;
     double c = root(f3, f2, 1, 10, EPS1);
     int ic = last_root_iters;
-
+    #endif
     if (print_roots)
         printf("%lf %lf %lf\n", a, b, c);
     if (print_iters)

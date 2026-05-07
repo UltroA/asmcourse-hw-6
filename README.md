@@ -27,6 +27,12 @@ sudo dnf install gcc nasm make glibc-devel.i686 libgcc.i686
 ```
 sudo apt install -y nasm binutils gcc gdb make gcc-multilib libc6-dev-i386
 ```
+### Arch
+Для упрощения установки зависимостей советуется использовать yay или paru.
+```
+paru -S nasm binutils gcc gdb make lib32-gcc-libs lib32-glib
+```
+
 ---
 ## Запуск программы:
 Поскольку разработка программы производилась под Apple Silicon(arm) без поддержки 32-битной архитектуры(поддержка 32-битных программ была удалена еще в macos mojave 12 сентября 2018 года) для разработки программы был создан docker container. 
