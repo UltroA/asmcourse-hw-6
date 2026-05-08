@@ -4,8 +4,8 @@
 #include "utils/functinos.h"
 #include "utils/help.h"
 
-#define EPS1 0.01
-#define EPS2 0.01
+#define EPS1 0.00001
+#define EPS2 0.00001
 
 /**
 * @brief Таблица длинных опций командной строки для getopt_long
