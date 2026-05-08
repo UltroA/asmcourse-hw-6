@@ -34,11 +34,11 @@ $(OBJECT_OUTPUT_DIR)/functinos.o: utils/functinos.c utils/functinos.h
 
 # билд основной программы — метод хорд (по умолчанию)
 integral: integral.c $(OBJECTS)
-	$(CC) $(CFLAGS) -o $(BUILD_OUTPUT_DIR)/$@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -o ./$@ $^ $(LDLIBS)
 
 # билд основной программы — метод Ньютона
 integral_newton: integral.c $(OBJECTS)
-	$(CC) $(CFLAGS) -DNEWTON -o $(BUILD_OUTPUT_DIR)/$@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -DNEWTON -o ./$@ $^ $(LDLIBS)
 
 # Удаление предыдущих билдов файлов
 clean:
