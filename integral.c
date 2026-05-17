@@ -7,15 +7,22 @@
 #define EPS1 0.00001
 #define EPS2 0.00001
 
+#ifndef ROOT_A
+#define ROOT_A 0.00001
+#endif
+#ifndef ROOT_B
+#define ROOT_B 10.0
+#endif
+
 /**
 * @brief Таблица длинных опций командной строки для getopt_long
 **/
 static struct option long_options[] = {
-    {"help",           no_argument,       0, 'h'},
-    {"root",           no_argument,       0, 'r'},
-    {"iterations",     no_argument,       0, 'i'},
-    {"test-root",      required_argument, 0, 'R'},
-    {"test-integral",  required_argument, 0, 'I'},
+    {"help", no_argument, 0, 'h'},
+    {"root", no_argument, 0, 'r'},
+    {"iterations", no_argument, 0, 'i'},
+    {"test-root", required_argument, 0, 'R'},
+    {"test-integral", required_argument, 0, 'I'},
     {0, 0, 0, 0}
 };
 
@@ -90,6 +97,30 @@ static double (*getl_func(int n))(double) {
 }
 #endif
 
+static double find_bracket(
+    double (*f)(double),
+    double (*g)(double),
+    double a,
+    double b,
+    double *out_a,
+    double *out_b
+) {
+    int N = 1000;
+    double h = (b - a) / N;
+    double prev = f(a) - g(a);
+    for (int i = 1; i <= N; i++) {
+        double x = a + i * h;
+        double cur = f(x) - g(x);
+        if (isfinite(prev) && isfinite(cur) && prev * cur < 0) {
+            *out_a = x - h;
+            *out_b = x;
+            return 1;
+        }
+        prev = cur;
+    }
+    return 0;
+}
+
 /**
  * @brief Находит с точностью до eps1 корень уравнения f(x)=g(x) на отрезке [a, b]
  * методом хорд (секущих). Число итераций сохраняется в last_root_iters.
@@ -105,47 +136,47 @@ static double root(
     double a,
     double b,
     double eps1
-    #ifdef NEWTON
+#ifdef NEWTON
     , double (*fl)(double)
-    , double (*gl)(double)
-    #endif
+            , double (*gl)(double)
+#endif
 ) {
-    #ifdef NEWTON
-        double fa_g = f(a) - g(a);
-        double x = (a + b) / 2.0;
-        double fx_val, fxl_val, x_next = (a + b) / 2.0;
-        int n = 0;
+#ifdef NEWTON
+    double fa_g = f(a) - g(a);
+    double x = (a + b) / 2.0;
+    double fx_val, fxl_val, x_next = (a + b) / 2.0;
+    int n = 0;
 
-        while (fabs(b - a) > eps1) {
-            fx_val = f(x) - g(x);
-            if (fabs(fx_val) < 1e-12) {
-                last_root_iters = n;
-                return x;
-            }
-
-            fxl_val = fl(x) - gl(x);
-            if (fabs(fxl_val) > 1e-12)
-                x_next = x - fx_val / fxl_val;
-
-            if (fabs(fxl_val) <= 1e-12 || x_next < a || x_next > b)
-                x_next = (a + b) / 2.0;
-
-            x = x_next;
-
-            double fx_new = f(x) - g(x);
-            if (fa_g * fx_new < 0) {
-                b = x;
-            } else {
-                a = x;
-                fa_g = fx_new;
-            }
-            n++;
+    while (fabs(b - a) > eps1) {
+        fx_val = f(x) - g(x);
+        if (fabs(fx_val) < 1e-12) {
+            last_root_iters = n;
+            return x;
         }
 
-        last_root_iters = n;
-        return (a + b) / 2.0;
+        fxl_val = fl(x) - gl(x);
+        if (fabs(fxl_val) > 1e-12)
+            x_next = x - fx_val / fxl_val;
 
-    #else
+        if (fabs(fxl_val) <= 1e-12 || x_next < a || x_next > b)
+            x_next = (a + b) / 2.0;
+
+        x = x_next;
+
+        double fx_new = f(x) - g(x);
+        if (fa_g * fx_new < 0) {
+            b = x;
+        } else {
+            a = x;
+            fa_g = fx_new;
+        }
+        n++;
+    }
+
+    last_root_iters = n;
+    return (a + b) / 2.0;
+
+#else
     double fa = f(a) - g(a);
     double fb = f(b) - g(b);
     double c, fc;
@@ -172,7 +203,7 @@ static double root(
 
     last_root_iters = n;
     return (a + b) / 2.0;
-    #endif
+#endif
 }
 
 /**
@@ -210,11 +241,11 @@ static void test_root(const char *arg) {
     int f1n, f2n;
     double a, b, eps, ref;
     sscanf(arg, "%d:%d:%lf:%lf:%lf:%lf", &f1n, &f2n, &a, &b, &eps, &ref);
-    #ifdef NEWTON
+#ifdef NEWTON
     double res = root(get_func(f1n), get_func(f2n), a, b, eps, getl_func(f1n), getl_func(f2n));
-    #else
+#else
     double res = root(get_func(f1n), get_func(f2n), a, b, eps);
-    #endif
+#endif
     double abs_err = fabs(res - ref);
     double rel_err = fabs(abs_err / ref);
     printf("%lf %lf %lf\n", res, abs_err, rel_err);
@@ -242,21 +273,30 @@ static void test_integral(const char *arg) {
 * @param print_iters нужно ли выводить количество операций для интегралов
 **/
 static void soultion(int print_roots, int print_iters) {
-    #ifdef NEWTON
-    double a = root(f1, f3, 1, 10, EPS1, fl1, fl3);
+    double ra, rb;
+
+#ifdef NEWTON
+    find_bracket(f1, f3, ROOT_A, ROOT_B, &ra, &rb);
+    double a = root(f1, f3, ra, rb, EPS1, fl1, fl3);
     int ia = last_root_iters;
-    double b = root(f1, f2, 0, 10, EPS1, fl1, fl2);
+    find_bracket(f1, f2, ROOT_A, ROOT_B, &ra, &rb);
+    double b = root(f1, f2, ra, rb, EPS1, fl1, fl2);
     int ib = last_root_iters;
-    double c = root(f3, f2, 1, 10, EPS1, fl3, fl2);
+    find_bracket(f3, f2, ROOT_A, ROOT_B, &ra, &rb);
+    double c = root(f3, f2, ra, rb, EPS1, fl3, fl2);
     int ic = last_root_iters;
-    #else
-    double a = root(f1, f3, 1, 10, EPS1);
+#else
+    find_bracket(f1, f3, ROOT_A, ROOT_B, &ra, &rb);
+    double a = root(f1, f3, ra, rb, EPS1);
     int ia = last_root_iters;
-    double b = root(f1, f2, 0, 10, EPS1);
+    find_bracket(f1, f2, ROOT_A, ROOT_B, &ra, &rb);
+    double b = root(f1, f2, ra, rb, EPS1);
     int ib = last_root_iters;
-    double c = root(f3, f2, 1, 10, EPS1);
+    find_bracket(f3, f2, ROOT_A, ROOT_B, &ra, &rb);
+    double c = root(f3, f2, ra, rb, EPS1);
     int ic = last_root_iters;
-    #endif
+#endif
+
     if (print_roots)
         printf("%lf %lf %lf\n", a, b, c);
     if (print_iters)

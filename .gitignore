@@ -3,11 +3,10 @@
 
 # Папки для сборки программы
 .idea
-.build
 .obsidian
+build/
 
 # Файлы, которые должны игнарироваться
 integral
 integral_newton
-*.o
 .DS_Store

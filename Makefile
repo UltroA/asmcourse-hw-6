@@ -14,15 +14,42 @@ BUILD_OUTPUT_DIR := build
 
 OBJECTS = $(OBJECT_OUTPUT_DIR)/math.o $(OBJECT_OUTPUT_DIR)/help.o $(OBJECT_OUTPUT_DIR)/functinos.o
 
-.PHONY: all clean test
+ifdef SPEC_FILE
+ASM_SRC := build/math_rpn.asm
+ROOT_A := $(shell awk 'NR==1{print $$1}' $(SPEC_FILE))
+ROOT_B := $(shell awk 'NR==1{print $$2}' $(SPEC_FILE))
+CFLAGS += -DROOT_A=$(ROOT_A) -DROOT_B=$(ROOT_B)
+else
+ASM_SRC := utils/math_base.asm
+endif
+
+.PHONY: all clean test build_codegen gen_asm
+
+ifdef SPEC_FILE
+all: clean create_build_dir build_codegen gen_asm build_asm build_c integral integral_newton
+build_asm: gen_asm
+else
 all: clean create_build_dir build_asm build_c integral integral_newton
+endif
 
 create_build_dir:
 	@mkdir --parents $(OBJECT_OUTPUT_DIR)
 
+# компиляция кодогена
+CODEGEN_BIN := $(BUILD_OUTPUT_DIR)/codegen
+
+build_codegen: | create_build_dir
+	$(CC) -O2 -std=gnu99 -o $(CODEGEN_BIN) codegen.c utils/cg/gen.c utils/cg/RPN.c
+
+gen_asm: build_codegen
+	cp $(SPEC_FILE) text.txt
+	./$(CODEGEN_BIN)
+	mv out.asm $(ASM_SRC)
+	@rm -f text.txt
+
 # билд nasm файла
 build_asm: $(OBJECT_OUTPUT_DIR)/math.o
-$(OBJECT_OUTPUT_DIR)/math.o: utils/math.asm
+$(OBJECT_OUTPUT_DIR)/math.o: $(ASM_SRC)
 	$(NASM) $(NASMFLAGS) -o $@ $<
 
 # билд C файлов
@@ -34,15 +61,15 @@ $(OBJECT_OUTPUT_DIR)/functinos.o: utils/functinos.c utils/functinos.h
 
 # билд основной программы — метод хорд (по умолчанию)
 integral: integral.c $(OBJECTS)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -o ./$@ $^ $(LDLIBS)
 
 # билд основной программы — метод Ньютона
 integral_newton: integral.c $(OBJECTS)
-	$(CC) $(CFLAGS) -DNEWTON -o $@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -DNEWTON -o ./$@ $^ $(LDLIBS)
 
 # Удаление предыдущих билдов файлов
 clean:
-	rm -rf $(BUILD_OUTPUT_DIR) integral integral_newton
+	rm -rf $(BUILD_OUTPUT_DIR) integral_newton integral utils/math_rpn.asm
 
 # Тестирование функций root и integral.
 # Тестовые функции (4=sin, 5=cos, 6=x^2) заданы в integral.c.
