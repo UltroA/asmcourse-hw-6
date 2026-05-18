@@ -48,6 +48,133 @@ void freeNode(Node *n) {
     free(n);
 }
 
+static int isNum(Node *n, double v) {
+    return n && n->type == NODE_NUM && n->value == v;
+}
+
+static int isConstNode(Node *n) {
+    return n && n->type == NODE_NUM;
+}
+
+static double applyOp(const char *op, double a, double b) {
+    if (!strcmp(op, "+")) return a + b;
+    if (!strcmp(op, "-")) return a - b;
+    if (!strcmp(op, "*")) return a * b;
+    if (!strcmp(op, "/")) return a / b;
+    return 0.0;
+}
+
+Node *simplify(Node *n) {
+    if (!n) return n;
+
+    if (n->type == NODE_BINOP) {
+        n->left  = simplify(n->left);
+        n->right = simplify(n->right);
+    } else if (n->type == NODE_FUNC) {
+        n->arg = simplify(n->arg);
+    }
+
+    if (n->type != NODE_BINOP) return n;
+
+    Node *L = n->left;
+    Node *R = n->right;
+    const char *op = n->op;
+
+    if (isConstNode(L) && isConstNode(R)) {
+        double val = applyOp(op, L->value, R->value);
+        freeNode(n);
+        return makeNum(val);
+    }
+
+    if (!strcmp(op, "+")) {
+        if (isNum(L, 0.0)) {
+            Node *r = R; n->right = NULL; freeNode(n); return r;
+        }
+        if (isNum(R, 0.0)) {
+            Node *l = L; n->left = NULL; freeNode(n); return l;
+        }
+
+        if (isConstNode(R) && L->type == NODE_BINOP && !strcmp(L->op, "+")) {
+            if (isConstNode(L->right)) {
+                double merged = L->right->value + R->value;
+                Node *a = L->left; L->left = NULL;
+                freeNode(n->right);
+                freeNode(L->right);
+                freeNode(L);
+                Node *result = makeBinop("+", a, makeNum(merged));
+                return simplify(result);
+            }
+            if (isConstNode(L->left)) {
+                double merged = L->left->value + R->value;
+                Node *a = L->right; L->right = NULL;
+                freeNode(n->right);
+                freeNode(L->left);
+                freeNode(L);
+                Node *result = makeBinop("+", a, makeNum(merged));
+                return simplify(result);
+            }
+        }
+    }
+
+    if (!strcmp(op, "-")) {
+        if (isNum(R, 0.0)) {
+            Node *l = L; n->left = NULL; freeNode(n); return l;
+        }
+    }
+
+    if (!strcmp(op, "*")) {
+        if (isNum(L, 0.0)) {
+            freeNode(n); return makeNum(0.0);
+        }
+        if (isNum(R, 0.0)) {
+            freeNode(n); return makeNum(0.0);
+        }
+        if (isNum(L, 1.0)) {
+            Node *r = R; n->right = NULL; freeNode(n); return r;
+        }
+        if (isNum(R, 1.0)) {
+            Node *l = L; n->left = NULL; freeNode(n); return l;
+        }
+        if (isNum(L, -1.0)) {
+            Node *r = R; n->right = NULL; freeNode(n);
+            return makeBinop("-", makeNum(0.0), r);
+        }
+        if (isNum(R, -1.0)) {
+            Node *l = L; n->left = NULL; freeNode(n);
+            return makeBinop("-", makeNum(0.0), l);
+        }
+
+        if (isConstNode(R) && L->type == NODE_BINOP && !strcmp(L->op, "*")) {
+            if (isConstNode(L->right)) {
+                double merged = L->right->value * R->value;
+                Node *a = L->left; L->left = NULL;
+                freeNode(n->right);
+                freeNode(L->right);
+                freeNode(L);
+                Node *result = makeBinop("*", a, makeNum(merged));
+                return simplify(result);
+            }
+            if (isConstNode(L->left)) {
+                double merged = L->left->value * R->value;
+                Node *a = L->right; L->right = NULL;
+                freeNode(n->right);
+                freeNode(L->left);
+                freeNode(L);
+                Node *result = makeBinop("*", a, makeNum(merged));
+                return simplify(result);
+            }
+        }
+    }
+
+    if (!strcmp(op, "/")) {
+        if (isNum(R, 1.0)) {
+            Node *l = L; n->left = NULL; freeNode(n); return l;
+        }
+    }
+
+    return n;
+}
+
 Node *diff(Node *n) {
     switch (n->type) {
         case NODE_NUM: return makeNum(0.0);

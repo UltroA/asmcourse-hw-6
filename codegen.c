@@ -36,8 +36,9 @@ int main(void) {
     char (*derivRPN)[DERIV_BUF] = calloc(funcCount, DERIV_BUF);
 
     for (int i = 0; i < funcCount; i++) {
-        Node *tree = parseRPN(lines[i + 1]);
+        Node *tree  = parseRPN(lines[i + 1]);
         Node *dtree = diff(tree);
+        dtree = simplify(dtree);
 
         int pos = 0;
         treeToRPN(dtree, derivRPN[i], &pos, DERIV_BUF);
